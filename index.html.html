@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SETTIYAR SANGAM</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #040408;
+      --accent-rgb: 251, 191, 36;
+      --secondary-rgb: 244, 63, 94;
+      --accent-hex: #fbbf24;
+      --title-top: #fff7dc;
+      --title-mid: #fbbf24;
+      --title-bottom: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: #f4f4f5;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .brand-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: linear-gradient(170deg, var(--title-top) 8%, var(--title-mid) 52%, var(--title-bottom) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 8px 38px rgba(var(--accent-rgb), 0.28)) drop-shadow(0 2px 18px rgba(var(--secondary-rgb), 0.22));
+      letter-spacing: 0.08em;
+    }
+
+    /* Glassmorphism Menu Modal */
+    .glass-panel {
+      background: linear-gradient(150deg, rgba(22, 18, 28, 0.68), rgba(8, 8, 14, 0.82));
+      backdrop-filter: blur(30px) saturate(160%);
+      -webkit-backdrop-filter: blur(30px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 35px 90px rgba(0, 0, 0, 0.82),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        inset 0 -1px 0 rgba(var(--secondary-rgb), 0.16),
+        0 0 60px rgba(var(--accent-rgb), 0.14);
+    }
+
+    .glass-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(var(--accent-rgb), 0.55);
+      transform: translateY(-1.5px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), 0 0 20px rgba(var(--accent-rgb), 0.15);
+    }
+
+    /* Cursor-Responsive Pop-up Tiles */
+    .popup-tile {
+      position: relative;
+      background: linear-gradient(155deg, rgba(20, 18, 28, 0.62), rgba(9, 9, 14, 0.78));
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transform-style: preserve-3d;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s ease,
+                  box-shadow 0.28s ease;
+    }
+
+    .popup-tile::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        380px circle at var(--tile-x, 50%) var(--tile-y, 50%),
+        rgba(var(--accent-rgb), 0.22),
+        rgba(var(--secondary-rgb), 0.08) 40%,
+        transparent 70%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .popup-tile:hover::before {
+      opacity: 1;
+    }
+
+    .popup-tile:hover {
+      border-color: rgba(var(--accent-rgb), 0.55);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.7),
+        0 0 35px rgba(var(--accent-rgb), 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    .menu-backdrop {
+      background: rgba(4, 3, 7, 0.62);
+      backdrop-filter: blur(9px);
+      -webkit-backdrop-filter: blur(9px);
+      transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .menu-card-enter {
+      transition:
+        opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .menu-item-stagger {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .menu-open .menu-item-stagger {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .menu-open .menu-item-stagger:nth-child(1) { transition-delay: 0.05s; }
+    .menu-open .menu-item-stagger:nth-child(2) { transition-delay: 0.10s; }
+    .menu-open .menu-item-stagger:nth-child(3) { transition-delay: 0.15s; }
+    .menu-open .menu-item-stagger:nth-child(4) { transition-delay: 0.20s; }
+
+    @keyframes floatCue {
+      0%, 100% { transform: translateY(0); opacity: 0.55; }
+      50% { transform: translateY(6px); opacity: 1; }
+    }
+    .scroll-cue {
+      animation: floatCue 2.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="relative w-full min-h-screen overflow-x-hidden select-none">
+
+  <!-- Full-viewport Realistic Starfield & Constellation Canvas -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Top-Left Menu Button -->
+  <header class="fixed top-0 inset-x-0 z-30 flex items-center justify-start p-5 sm:p-7 pointer-events-none">
+    <button
+      id="btn-open-menu"
+      type="button"
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      class="pointer-events-auto glass-btn inline-flex items-center gap-2.5 px-4 py-2 rounded-full text-xs sm:text-sm font-medium tracking-wide text-zinc-100 cursor-pointer"
+    >
+      <svg class="w-4 h-4" style="color: var(--accent-hex);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+        <path d="M4 7h16M4 12h12M4 17h16"/>
+      </svg>
+      <span>Menu</span>
+    </button>
+  </header>
+
+  <!-- Section 1: Opening Full-Screen Hero -->
+  <main class="relative z-10 w-full min-h-screen flex flex-col items-center justify-center px-6 text-center pointer-events-none">
+    <div class="relative flex flex-col items-center">
+      <div class="w-16 h-[1px] mb-6 opacity-80" style="background: linear-gradient(90deg, transparent, rgb(var(--accent-rgb)), rgb(var(--secondary-rgb)), transparent);"></div>
+      <h1 class="brand-title text-5xl sm:text-7xl md:text-8xl font-bold uppercase leading-none">
+        SETTIYAR SANGAM
+      </h1>
+      <div class="w-32 h-[1px] mt-6 opacity-80" style="background: linear-gradient(90deg, transparent, rgb(var(--secondary-rgb)), rgb(var(--accent-rgb)), transparent);"></div>
+    </div>
+
+    <!-- Subtle Scroll Down Cue -->
+    <a
+      href="#tiles-section"
+      aria-label="Scroll to explore options"
+      class="pointer-events-auto absolute bottom-8 flex flex-col items-center gap-1.5 text-[11px] uppercase tracking-[0.22em] text-zinc-400 hover:text-white transition scroll-cue"
+    >
+      <span>Explore</span>
+      <svg class="w-4 h-4" style="color: var(--accent-hex);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m6 9 6 6 6-6"/>
+      </svg>
+    </a>
+  </main>
+
+  <!-- Section 2: 4 Cursor-Responsive Pop-up Tiles -->
+  <section id="tiles-section" class="relative z-10 w-full max-w-5xl mx-auto px-5 sm:px-8 py-24 sm:py-32">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+
+      <!-- Tile 1: About -->
+      <button type="button" data-open-view="about" class="popup-tile rounded-3xl p-7 sm:p-8 text-left cursor-pointer group">
+        <div class="flex items-center justify-between mb-6">
+          <span class="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/[0.1] flex items-center justify-center transition group-hover:scale-110" style="color: var(--accent-hex);">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 16v-4"/>
+              <path d="M12 8h.01"/>
+            </svg>
+          </span>
+          <svg class="w-5 h-5 text-zinc-500 group-hover:text-white group-hover:translate-x-1 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </div>
+        <h2 class="text-xl font-semibold text-white mb-1.5">About</h2>
+        <p class="text-sm text-zinc-400 leading-relaxed">Discover the heritage, vision, and community spirit behind Settiyar Sangam.</p>
+      </button>
+
+      <!-- Tile 2: Colours -->
+      <button type="button" data-open-view="colours" class="popup-tile rounded-3xl p-7 sm:p-8 text-left cursor-pointer group">
+        <div class="flex items-center justify-between mb-6">
+          <span class="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/[0.1] flex items-center justify-center transition group-hover:scale-110" style="color: var(--accent-hex);">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+              <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+              <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+              <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+            </svg>
+          </span>
+          <svg class="w-5 h-5 text-zinc-500 group-hover:text-white group-hover:translate-x-1 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </div>
+        <h2 class="text-xl font-semibold text-white mb-1.5">Colours</h2>
+        <p class="text-sm text-zinc-400 leading-relaxed">Switch cosmic colour combinations for the stars, nebula glow, and typography.</p>
+      </button>
+
+      <!-- Tile 3: Contact -->
+      <button type="button" data-open-view="contact" class="popup-tile rounded-3xl p-7 sm:p-8 text-left cursor-pointer group">
+        <div class="flex items-center justify-between mb-6">
+          <span class="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/[0.1] flex items-center justify-center transition group-hover:scale-110" style="color: var(--accent-hex);">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="16" x="2" y="4" rx="2"/>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+          </span>
+          <svg class="w-5 h-5 text-zinc-500 group-hover:text-white group-hover:translate-x-1 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </div>
+        <h2 class="text-xl font-semibold text-white mb-1.5">Contact</h2>
+        <p class="text-sm text-zinc-400 leading-relaxed">Send a direct message or inquiry to connect with the Sangam team.</p>
+      </button>
+
+      <!-- Tile 4: Sign In / Log In -->
+      <button type="button" data-open-view="auth" class="popup-tile rounded-3xl p-7 sm:p-8 text-left cursor-pointer group">
+        <div class="flex items-center justify-between mb-6">
+          <span class="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/[0.1] flex items-center justify-center transition group-hover:scale-110" style="color: var(--accent-hex);">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </span>
+          <svg class="w-5 h-5 text-zinc-500 group-hover:text-white group-hover:translate-x-1 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </div>
+        <h2 class="text-xl font-semibold text-white mb-1.5">Sign In / Log In</h2>
+        <p class="text-sm text-zinc-400 leading-relaxed">Access your member account or register to join the Settiyar Sangam portal.</p>
+      </button>
+
+    </div>
+  </section>
+
+  <!-- Centered Classy Glassmorphism Pop-up Menu Modal -->
+  <div
+    id="menu-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Navigation Menu"
+    class="fixed inset-0 z-40 hidden items-center justify-center p-4 menu-backdrop opacity-0"
+  >
+    <div id="menu-card" class="glass-panel menu-card-enter w-full max-w-md rounded-3xl p-6 sm:p-8 text-zinc-100 scale-95 translate-y-3 opacity-0">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between pb-4 mb-5 border-b border-white/[0.1]">
+        <div class="flex items-center gap-2.5">
+          <button
+            id="btn-menu-back"
+            type="button"
+            class="hidden p-1.5 rounded-full hover:bg-white/[0.08] text-zinc-300 transition cursor-pointer"
+            aria-label="Back to menu"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m15 18-6-6 6-6"/>
+            </svg>
+          </button>
+          <div>
+            <span id="modal-title" class="block text-sm font-semibold tracking-widest uppercase text-zinc-100">Menu</span>
+            <span class="block text-[11px] tracking-wide text-zinc-400">SETTIYAR SANGAM</span>
+          </div>
+        </div>
+        <button
+          id="btn-close-menu"
+          type="button"
+          class="p-2 rounded-full hover:bg-white/[0.08] text-zinc-400 hover:text-white transition cursor-pointer"
+          aria-label="Close menu"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- View 1: Main Menu Options with Icons -->
+      <div id="view-main" class="flex flex-col gap-3">
+        <button type="button" data-view="about" class="menu-nav-btn menu-item-stagger glass-btn w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-left cursor-pointer group">
+          <div class="flex items-center gap-3.5">
+            <span class="w-9 h-9 rounded-xl bg-white/[0.06] border border-white/[0.08] flex items-center justify-center transition group-hover:border-white/20" style="color: var(--accent-hex);">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 16v-4"/>
+                <path d="M12 8h.01"/>
+              </svg>
+            </span>
+            <div>
+              <span class="block text-sm font-medium text-white">About</span>
+              <span class="block text-[11px] text-zinc-400">Heritage &amp; vision</span>
+            </div>
+          </div>
+          <svg class="w-4 h-4 text-zinc-500 group-hover:text-zinc-200 group-hover:translate-x-0.5 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </button>
+
+        <button type="button" data-view="colours" class="menu-nav-btn menu-item-stagger glass-btn w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-left cursor-pointer group">
+          <div class="flex items-center gap-3.5">
+            <span class="w-9 h-9 rounded-xl bg-white/[0.06] border border-white/[0.08] flex items-center justify-center transition group-hover:border-white/20" style="color: var(--accent-hex);">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+                <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+                <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+                <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+              </svg>
+            </span>
+            <div>
+              <span class="block text-sm font-medium text-white">Colours</span>
+              <span class="block text-[11px] text-zinc-400">Customize starfield theme</span>
+            </div>
+          </div>
+          <svg class="w-4 h-4 text-zinc-500 group-hover:text-zinc-200 group-hover:translate-x-0.5 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </button>
+
+        <button type="button" data-view="contact" class="menu-nav-btn menu-item-stagger glass-btn w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-left cursor-pointer group">
+          <div class="flex items-center gap-3.5">
+            <span class="w-9 h-9 rounded-xl bg-white/[0.06] border border-white/[0.08] flex items-center justify-center transition group-hover:border-white/20" style="color: var(--accent-hex);">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="16" x="2" y="4" rx="2"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+            </span>
+            <div>
+              <span class="block text-sm font-medium text-white">Contact</span>
+              <span class="block text-[11px] text-zinc-400">Reach out to us</span>
+            </div>
+          </div>
+          <svg class="w-4 h-4 text-zinc-500 group-hover:text-zinc-200 group-hover:translate-x-0.5 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </button>
+
+        <button type="button" data-view="auth" class="menu-nav-btn menu-item-stagger glass-btn w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-left cursor-pointer group">
+          <div class="flex items-center gap-3.5">
+            <span class="w-9 h-9 rounded-xl bg-white/[0.06] border border-white/[0.08] flex items-center justify-center transition group-hover:border-white/20" style="color: var(--accent-hex);">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            </span>
+            <div>
+              <span class="block text-sm font-medium text-white">Sign In / Log In</span>
+              <span class="block text-[11px] text-zinc-400">Member portal</span>
+            </div>
+          </div>
+          <svg class="w-4 h-4 text-zinc-500 group-hover:text-zinc-200 group-hover:translate-x-0.5 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- View 2: About -->
+      <div id="view-about" class="hidden space-y-3 text-sm text-zinc-300 leading-relaxed">
+        <p class="text-base font-semibold text-white">SETTIYAR SANGAM</p>
+        <p>
+          A dedicated community space bringing people together with shared heritage, collaboration, and connection.
+        </p>
+        <p class="text-xs text-zinc-400">
+          Move your cursor across the night sky or click anywhere to send cosmic ripples through the stars.
+        </p>
+      </div>
+
+      <!-- View 3: Colours -->
+      <div id="view-colours" class="hidden space-y-4">
+        <p class="text-xs text-zinc-400">Choose a colour combo for the starfield and typography.</p>
+        <div class="grid grid-cols-1 gap-2.5">
+          <button type="button" data-theme="royal-gold-rose" class="theme-btn glass-btn flex items-center gap-3 px-4 py-3 rounded-2xl cursor-pointer">
+            <span class="w-5 h-5 rounded-full shrink-0" style="background: linear-gradient(135deg, #fff7dc, #fbbf24, #f43f5e);"></span>
+            <span class="text-xs font-medium text-zinc-100">Royal Gold &amp; Crimson Rose (Default)</span>
+          </button>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-theme="aurora-cyan" class="theme-btn glass-btn flex items-center gap-3 px-4 py-3 rounded-2xl cursor-pointer">
+              <span class="w-5 h-5 rounded-full shrink-0" style="background: linear-gradient(135deg, #67e8f9, #6366f1);"></span>
+              <span class="text-xs font-medium text-zinc-100">Cyan &amp; Indigo</span>
+            </button>
+            <button type="button" data-theme="nebula-violet" class="theme-btn glass-btn flex items-center gap-3 px-4 py-3 rounded-2xl cursor-pointer">
+              <span class="w-5 h-5 rounded-full shrink-0" style="background: linear-gradient(135deg, #e9d5ff, #c026d3);"></span>
+              <span class="text-xs font-medium text-zinc-100">Violet &amp; Magenta</span>
+            </button>
+            <button type="button" data-theme="emerald-mint" class="theme-btn glass-btn flex items-center gap-3 px-4 py-3 rounded-2xl cursor-pointer">
+              <span class="w-5 h-5 rounded-full shrink-0" style="background: linear-gradient(135deg, #a7f3d0, #0d9488);"></span>
+              <span class="text-xs font-medium text-zinc-100">Emerald &amp; Teal</span>
+            </button>
+            <button type="button" data-theme="platinum" class="theme-btn glass-btn flex items-center gap-3 px-4 py-3 rounded-2xl cursor-pointer">
+              <span class="w-5 h-5 rounded-full shrink-0" style="background: linear-gradient(135deg, #ffffff, #94a3b8);"></span>
+              <span class="text-xs font-medium text-zinc-100">Platinum</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- View 4: Contact -->
+      <form id="contact-form" class="hidden space-y-3">
+        <input
+          id="contact-name"
+          type="text"
+          required
+          placeholder="Your name"
+          class="w-full px-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
+        />
+        <input
+          id="contact-email"
+          type="email"
+          required
+          placeholder="Email address"
+          class="w-full px-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
+        />
+        <textarea
+          id="contact-message"
+          rows="3"
+          required
+          placeholder="Message..."
+          class="w-full px-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/30 resize-none"
+        ></textarea>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-white text-black text-sm font-medium hover:bg-zinc-200 transition cursor-pointer">
+          Send Message
+        </button>
+      </form>
+
+      <!-- View 5: Sign In / Log In -->
+      <div id="view-auth" class="hidden space-y-4">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white/[0.05] border border-white/[0.08]">
+          <button type="button" id="tab-login" class="py-1.5 rounded-lg text-xs font-medium bg-white text-black transition cursor-pointer">
+            Log In
+          </button>
+          <button type="button" id="tab-signup" class="py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer">
+            Sign In
+          </button>
+        </div>
+        <form id="auth-form" class="space-y-3">
+          <input
+            id="auth-name"
+            type="text"
+            placeholder="Full name"
+            class="hidden w-full px-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
+          />
+          <input
+            id="auth-email"
+            type="email"
+            required
+            placeholder="Email address"
+            class="w-full px-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
+          />
+          <input
+            id="auth-password"
+            type="password"
+            required
+            placeholder="Password"
+            class="w-full px-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
+          />
+          <button id="auth-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-white text-black text-sm font-medium hover:bg-zinc-200 transition cursor-pointer">
+            Log In
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-zinc-900/95 border border-white/15 text-xs text-zinc-100 shadow-2xl opacity-0 translate-y-2 pointer-events-none transition-all duration-200">
+    Updated
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('bg-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const THEMES = {
+        'royal-gold-rose': {
+          rgb: '251, 191, 36',
+          secRgb: '244, 63, 94',
+          hex: '#fbbf24',
+          top: '#fff7dc',
+          mid: '#fbbf24',
+          bottom: '#f43f5e',
+          label: 'Royal Gold & Crimson Rose'
+        },
+        'aurora-cyan': {
+          rgb: '103, 232, 249',
+          secRgb: '99, 102, 241',
+          hex: '#67e8f9',
+          top: '#ecfeff',
+          mid: '#67e8f9',
+          bottom: '#6366f1',
+          label: 'Cyan & Indigo'
+        },
+        'nebula-violet': {
+          rgb: '216, 180, 254',
+          secRgb: '217, 70, 239',
+          hex: '#d8b4fe',
+          top: '#faf5ff',
+          mid: '#d8b4fe',
+          bottom: '#d946ef',
+          label: 'Violet & Magenta'
+        },
+        'emerald-mint': {
+          rgb: '110, 231, 183',
+          secRgb: '20, 184, 166',
+          hex: '#6ee7b7',
+          top: '#ecfdf5',
+          mid: '#6ee7b7',
+          bottom: '#0d9488',
+          label: 'Emerald & Teal'
+        },
+        'platinum': {
+          rgb: '226, 232, 240',
+          secRgb: '148, 163, 184',
+          hex: '#e2e8f0',
+          top: '#ffffff',
+          mid: '#e2e8f0',
+          bottom: '#94a3b8',
+          label: 'Platinum'
+        }
+      };
+
+      const state = {
+        theme: 'royal-gold-rose',
+        width: window.innerWidth,
+        height: window.innerHeight,
+        dpr: Math.min(window.devicePixelRatio || 1, 2),
+        mouse: { x: window.innerWidth / 2, y: window.innerHeight / 2 },
+        smoothMouse: { x: window.innerWidth / 2, y: window.innerHeight / 2 },
+        ripples: [],
+        bgStars: [],
+        stars: [],
+        shootingStar: null,
+        time: 0,
+        rafId: null,
+        authMode: 'login'
+      };
+
+      // Toast helper
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-0', 'translate-y-2');
+        toastEl.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('opacity-0', 'translate-y-2');
+          toastEl.classList.remove('opacity-100', 'translate-y-0');
+        }, 2200);
+      }
+
+      function resize() {
+        state.width = window.innerWidth;
+        state.height = window.innerHeight;
+        state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = state.width * state.dpr;
+        canvas.height = state.height * state.dpr;
+        ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+        initStars();
+      }
+
+      function initStars() {
+        const areaScale = Math.min(1.6, Math.max(0.6, (state.width * state.height) / (1280 * 720)));
+
+        // Distant twinkling micro-stars (realistic deep-space field)
+        const bgCount = Math.round(140 * areaScale);
+        state.bgStars = [];
+        for (let i = 0; i < bgCount; i++) {
+          state.bgStars.push({
+            x: Math.random() * state.width,
+            y: Math.random() * state.height,
+            r: Math.random() * 0.9 + 0.35,
+            depth: Math.random() * 0.3 + 0.05,
+            phase: Math.random() * Math.PI * 2,
+            speed: Math.random() * 1.8 + 0.6,
+            tint: Math.random() > 0.7 ? 'accent' : Math.random() > 0.5 ? 'sec' : 'white'
+          });
+        }
+
+        // Foreground interactive constellation stars
+        const fgCount = Math.round(78 * areaScale);
+        state.stars = [];
+        for (let i = 0; i < fgCount; i++) {
+          const isBright = Math.random() > 0.82;
+          state.stars.push({
+            x: Math.random() * state.width,
+            y: Math.random() * state.height,
+            vx: (Math.random() - 0.5) * 0.25,
+            vy: (Math.random() - 0.5) * 0.25,
+            r: isBright ? Math.random() * 1.4 + 1.8 : Math.random() * 1.1 + 0.7,
+            depth: Math.random() * 0.75 + 0.35,
+            phase: Math.random() * Math.PI * 2,
+            speed: Math.random() * 1.4 + 0.8,
+            bright: isBright,
+            tint: Math.random() > 0.45 ? 'accent' : 'sec'
+          });
+        }
+      }
+
+      function applyTheme(themeKey) {
+        if (!THEMES[themeKey]) return;
+        state.theme = themeKey;
+        const t = THEMES[themeKey];
+        document.documentElement.style.setProperty('--accent-rgb', t.rgb);
+        document.documentElement.style.setProperty('--secondary-rgb', t.secRgb);
+        document.documentElement.style.setProperty('--accent-hex', t.hex);
+        document.documentElement.style.setProperty('--title-top', t.top);
+        document.documentElement.style.setProperty('--title-mid', t.mid);
+        document.documentElement.style.setProperty('--title-bottom', t.bottom);
+
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+          const active = btn.dataset.theme === themeKey;
+          btn.style.borderColor = active ? t.hex : 'rgba(255, 255, 255, 0.1)';
+          btn.style.background = active ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.045)';
+        });
+      }
+
+      function drawStarFlare(x, y, size, rgb, alpha) {
+        // Soft radial halo
+        const halo = ctx.createRadialGradient(x, y, 0, x, y, size * 5.5);
+        halo.addColorStop(0, `rgba(255, 255, 255, ${Math.min(1, alpha * 1.15).toFixed(2)})`);
+        halo.addColorStop(0.25, `rgba(${rgb}, ${(alpha * 0.65).toFixed(2)})`);
+        halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(x, y, size * 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle 4-point diffraction spikes
+        const spikeLen = size * 4.5;
+        ctx.strokeStyle = `rgba(${rgb}, ${(alpha * 0.45).toFixed(2)})`;
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(x - spikeLen, y);
+        ctx.lineTo(x + spikeLen, y);
+        ctx.moveTo(x, y - spikeLen);
+        ctx.lineTo(x, y + spikeLen);
+        ctx.stroke();
+      }
+
+      function render() {
+        const { width, height, mouse, smoothMouse, bgStars, stars, ripples, theme } = state;
+        const t = THEMES[theme];
+        const rgb = t.rgb;
+        const secRgb = t.secRgb;
+
+        smoothMouse.x += (mouse.x - smoothMouse.x) * 0.08;
+        smoothMouse.y += (mouse.y - smoothMouse.y) * 0.08;
+
+        const normX = (smoothMouse.x / width - 0.5) * 2;
+        const normY = (smoothMouse.y / height - 0.5) * 2;
+
+        ctx.clearRect(0, 0, width, height);
+
+        // Deep-space nebula ambient backdrop reacting to cursor
+        const nebula1 = ctx.createRadialGradient(
+          smoothMouse.x, smoothMouse.y, 10,
+          smoothMouse.x, smoothMouse.y, 380
+        );
+        nebula1.addColorStop(0, `rgba(${rgb}, 0.11)`);
+        nebula1.addColorStop(0.45, `rgba(${secRgb}, 0.06)`);
+        nebula1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = nebula1;
+        ctx.fillRect(0, 0, width, height);
+
+        // Distant twinkling micro-stars
+        for (let i = 0; i < bgStars.length; i++) {
+          const s = bgStars[i];
+          const sx = (s.x + normX * 18 * s.depth + width) % width;
+          const sy = (s.y + normY * 18 * s.depth + height) % height;
+          const twinkle = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(state.time * s.speed + s.phase));
+          const color = s.tint === 'accent' ? rgb : s.tint === 'sec' ? secRgb : '255, 255, 255';
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${color}, ${twinkle.toFixed(2)})`;
+          ctx.fill();
+        }
+
+        // Foreground constellation stars
+        const maxDist = 145;
+        const cursorRadius = 210;
+        const parallax = 48;
+
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          if (s.x < 0) s.x = width;
+          else if (s.x > width) s.x = 0;
+          if (s.y < 0) s.y = height;
+          else if (s.y > height) s.y = 0;
+
+          const px = s.x + normX * parallax * s.depth;
+          const py = s.y + normY * parallax * s.depth;
+
+          const dx = smoothMouse.x - px;
+          const dy = smoothMouse.y - py;
+          const dist = Math.hypot(dx, dy);
+
+          let drawX = px;
+          let drawY = py;
+          if (dist < cursorRadius && dist > 1) {
+            const pull = Math.pow(1 - dist / cursorRadius, 1.5) * 28;
+            drawX += (dx / dist) * pull;
+            drawY += (dy / dist) * pull;
+          }
+
+          s._dx = drawX;
+          s._dy = drawY;
+
+          const twinkle = 0.65 + 0.35 * Math.sin(state.time * s.speed + s.phase);
+          const proxBoost = dist < cursorRadius ? (1 - dist / cursorRadius) * 0.45 : 0;
+          const alpha = Math.min(1, 0.45 * twinkle + proxBoost);
+          const starRgb = s.tint === 'accent' ? rgb : secRgb;
+
+          if (s.bright || dist < cursorRadius * 0.6) {
+            drawStarFlare(drawX, drawY, s.r * (1 + proxBoost * 0.6), starRgb, alpha);
+          } else {
+            ctx.beginPath();
+            ctx.arc(drawX, drawY, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+            ctx.fill();
+          }
+        }
+
+        // Smooth gradient constellation filaments
+        for (let i = 0; i < stars.length; i++) {
+          const a = stars[i];
+          for (let j = i + 1; j < stars.length; j++) {
+            const b = stars[j];
+            const d = Math.hypot(a._dx - b._dx, a._dy - b._dy);
+            if (d < maxDist) {
+              const alpha = (1 - d / maxDist) * 0.24;
+              ctx.beginPath();
+              ctx.moveTo(a._dx, a._dy);
+              ctx.lineTo(b._dx, b._dy);
+              ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+              ctx.lineWidth = 0.75;
+              ctx.stroke();
+            }
+          }
+
+          const dc = Math.hypot(smoothMouse.x - a._dx, smoothMouse.y - a._dy);
+          if (dc < cursorRadius * 0.85) {
+            const alpha = (1 - dc / (cursorRadius * 0.85)) * 0.46;
+            const lineGrad = ctx.createLinearGradient(a._dx, a._dy, smoothMouse.x, smoothMouse.y);
+            lineGrad.addColorStop(0, `rgba(${rgb}, ${alpha.toFixed(3)})`);
+            lineGrad.addColorStop(1, `rgba(${secRgb}, ${(alpha * 0.8).toFixed(3)})`);
+            ctx.beginPath();
+            ctx.moveTo(a._dx, a._dy);
+            ctx.lineTo(smoothMouse.x, smoothMouse.y);
+            ctx.strokeStyle = lineGrad;
+            ctx.lineWidth = 0.9;
+            ctx.stroke();
+          }
+        }
+
+        // Occasional realistic shooting star
+        if (!state.shootingStar && Math.random() < 0.005) {
+          state.shootingStar = {
+            x: Math.random() * width * 0.8,
+            y: Math.random() * height * 0.4,
+            vx: 9 + Math.random() * 5,
+            vy: 4 + Math.random() * 3,
+            life: 1.0
+          };
+        }
+        if (state.shootingStar) {
+          const sh = state.shootingStar;
+          const tailX = sh.x - sh.vx * 6;
+          const tailY = sh.y - sh.vy * 6;
+          const sg = ctx.createLinearGradient(sh.x, sh.y, tailX, tailY);
+          sg.addColorStop(0, `rgba(255, 255, 255, ${sh.life.toFixed(2)})`);
+          sg.addColorStop(0.4, `rgba(${rgb}, ${(sh.life * 0.6).toFixed(2)})`);
+          sg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.beginPath();
+          ctx.moveTo(sh.x, sh.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.strokeStyle = sg;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          sh.x += sh.vx;
+          sh.y += sh.vy;
+          sh.life -= 0.028;
+          if (sh.life <= 0) state.shootingStar = null;
+        }
+
+        // Click ripples
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.radius += 5.8;
+          rp.alpha *= 0.94;
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(${rgb}, ${rp.alpha.toFixed(2)})`;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          if (rp.alpha < 0.02) ripples.splice(i, 1);
+        }
+
+        state.time += 0.02;
+        state.rafId = requestAnimationFrame(render);
+      }
+
+      // Pointer tracking
+      document.addEventListener('pointermove', (e) => {
+        state.mouse.x = e.clientX;
+        state.mouse.y = e.clientY;
+      });
+
+      document.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button, input, textarea, a, #menu-card')) return;
+        state.ripples.push({ x: e.clientX, y: e.clientY, radius: 6, alpha: 0.7 });
+      });
+
+      // Cursor-responsive 3D tilt + spotlight on scroll-down tiles
+      document.querySelectorAll('.popup-tile').forEach(tile => {
+        tile.addEventListener('pointermove', (e) => {
+          const rect = tile.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          tile.style.setProperty('--tile-x', `${x}px`);
+          tile.style.setProperty('--tile-y', `${y}px`);
+          const rotY = ((x / rect.width) - 0.5) * 10;
+          const rotX = -((y / rect.height) - 0.5) * 10;
+          tile.style.transform = `perspective(900px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-6px) scale(1.015)`;
+        });
+
+        tile.addEventListener('pointerleave', () => {
+          tile.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0) scale(1)';
+        });
+
+        tile.addEventListener('click', () => {
+          openMenu(tile.dataset.openView);
+        });
+      });
+
+      // Glass Menu Modal Logic
+      const menuOverlay = document.getElementById('menu-overlay');
+      const menuCard = document.getElementById('menu-card');
+      const btnOpenMenu = document.getElementById('btn-open-menu');
+      const btnCloseMenu = document.getElementById('btn-close-menu');
+      const btnMenuBack = document.getElementById('btn-menu-back');
+      const modalTitle = document.getElementById('modal-title');
+
+      const views = {
+        main: document.getElementById('view-main'),
+        about: document.getElementById('view-about'),
+        colours: document.getElementById('view-colours'),
+        contact: document.getElementById('contact-form'),
+        auth: document.getElementById('view-auth')
+      };
+
+      const viewTitles = {
+        main: 'Menu',
+        about: 'About',
+        colours: 'Colours',
+        contact: 'Contact',
+        auth: 'Sign In / Log In'
+      };
+
+      function switchView(viewKey) {
+        Object.keys(views).forEach(k => {
+          views[k].classList.toggle('hidden', k !== viewKey);
+        });
+        modalTitle.textContent = viewTitles[viewKey] || 'Menu';
+        btnMenuBack.classList.toggle('hidden', viewKey === 'main');
+      }
+
+      function openMenu(initialView) {
+        switchView(typeof initialView === 'string' ? initialView : 'main');
+        menuOverlay.classList.remove('hidden');
+        menuOverlay.classList.add('flex');
+        btnOpenMenu.setAttribute('aria-expanded', 'true');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            menuOverlay.classList.remove('opacity-0');
+            menuCard.classList.remove('scale-95', 'translate-y-3', 'opacity-0');
+            menuCard.classList.add('scale-100', 'translate-y-0', 'opacity-100', 'menu-open');
+          });
+        });
+      }
+
+      function closeMenu() {
+        menuOverlay.classList.add('opacity-0');
+        menuCard.classList.remove('scale-100', 'translate-y-0', 'opacity-100', 'menu-open');
+        menuCard.classList.add('scale-95', 'translate-y-3', 'opacity-0');
+        btnOpenMenu.setAttribute('aria-expanded', 'false');
+        setTimeout(() => {
+          menuOverlay.classList.add('hidden');
+          menuOverlay.classList.remove('flex');
+        }, 380);
+      }
+
+      btnOpenMenu.addEventListener('click', () => openMenu('main'));
+      btnCloseMenu.addEventListener('click', closeMenu);
+      btnMenuBack.addEventListener('click', () => switchView('main'));
+
+      menuOverlay.addEventListener('click', (e) => {
+        if (e.target === menuOverlay) closeMenu();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !menuOverlay.classList.contains('hidden')) {
+          closeMenu();
+        }
+      });
+
+      document.querySelectorAll('.menu-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.theme;
+          applyTheme(key);
+          showToast(`Colour changed to ${THEMES[key].label}`);
+        });
+      });
+
+      document.getElementById('contact-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('contact-name').value.trim();
+        e.target.reset();
+        showToast(`Thank you${name ? ', ' + name : ''}. Message received.`);
+        switchView('main');
+      });
+
+      const tabLogin = document.getElementById('tab-login');
+      const tabSignup = document.getElementById('tab-signup');
+      const authName = document.getElementById('auth-name');
+      const authSubmitBtn = document.getElementById('auth-submit-btn');
+
+      function setAuthMode(mode) {
+        state.authMode = mode;
+        const isSignup = mode === 'signup';
+        authName.classList.toggle('hidden', !isSignup);
+        authName.required = isSignup;
+        authSubmitBtn.textContent = isSignup ? 'Sign In' : 'Log In';
+        tabLogin.className = !isSignup
+          ? 'py-1.5 rounded-lg text-xs font-medium bg-white text-black transition cursor-pointer'
+          : 'py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer';
+        tabSignup.className = isSignup
+          ? 'py-1.5 rounded-lg text-xs font-medium bg-white text-black transition cursor-pointer'
+          : 'py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer';
+      }
+
+      tabLogin.addEventListener('click', () => setAuthMode('login'));
+      tabSignup.addEventListener('click', () => setAuthMode('signup'));
+
+      document.getElementById('auth-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('auth-email').value.trim();
+        e.target.reset();
+        showToast(state.authMode === 'login' ? `Logged in as ${email}` : `Account created for ${email}`);
+        closeMenu();
+      });
+
+      window.addEventListener('resize', resize);
+      window.onload = () => {
+        applyTheme('royal-gold-rose');
+        resize();
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        render();
+      };
+    })();
+  </script>
+</body>
+</html>
