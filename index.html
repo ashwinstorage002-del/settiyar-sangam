@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SETTIYAR SANGAM</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -447,8 +448,9 @@
         </div>
       </div>
 
-      <!-- View 4: Contact -->
+      <!-- View 4: Contact (Web3Forms integration) -->
       <form id="contact-form" class="hidden space-y-3">
+        <div id="contact-status" class="hidden text-xs px-3.5 py-2.5 rounded-xl border"></div>
         <input
           id="contact-name"
           type="text"
@@ -470,46 +472,61 @@
           placeholder="Message..."
           class="w-full px-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/30 resize-none"
         ></textarea>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-white text-black text-sm font-medium hover:bg-zinc-200 transition cursor-pointer">
+        <button id="contact-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-white text-black text-sm font-medium hover:bg-zinc-200 transition cursor-pointer disabled:opacity-50">
           Send Message
         </button>
       </form>
 
-      <!-- View 5: Sign In / Log In -->
+      <!-- View 5: Sign In / Log In (Supabase Auth integration) -->
       <div id="view-auth" class="hidden space-y-4">
-        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white/[0.05] border border-white/[0.08]">
-          <button type="button" id="tab-login" class="py-1.5 rounded-lg text-xs font-medium bg-white text-black transition cursor-pointer">
-            Log In
-          </button>
-          <button type="button" id="tab-signup" class="py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer">
-            Sign In
+        <div id="auth-status" class="hidden text-xs px-3.5 py-2.5 rounded-xl border"></div>
+
+        <!-- Logged-in Session Card -->
+        <div id="auth-session-box" class="hidden space-y-3 p-4 rounded-2xl bg-white/[0.05] border border-white/[0.1]">
+          <p class="text-xs text-zinc-400">Signed in as</p>
+          <p id="auth-user-email" class="text-sm font-medium text-white break-all"></p>
+          <button id="btn-sign-out" type="button" class="w-full py-2 rounded-xl bg-white/[0.1] hover:bg-white/[0.18] text-xs font-medium text-white transition cursor-pointer">
+            Sign Out
           </button>
         </div>
-        <form id="auth-form" class="space-y-3">
-          <input
-            id="auth-name"
-            type="text"
-            placeholder="Full name"
-            class="hidden w-full px-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
-          />
-          <input
-            id="auth-email"
-            type="email"
-            required
-            placeholder="Email address"
-            class="w-full px-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
-          />
-          <input
-            id="auth-password"
-            type="password"
-            required
-            placeholder="Password"
-            class="w-full px-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
-          />
-          <button id="auth-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-white text-black text-sm font-medium hover:bg-zinc-200 transition cursor-pointer">
-            Log In
-          </button>
-        </form>
+
+        <!-- Auth Form -->
+        <div id="auth-form-box" class="space-y-4">
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white/[0.05] border border-white/[0.08]">
+            <button type="button" id="tab-login" class="py-1.5 rounded-lg text-xs font-medium bg-white text-black transition cursor-pointer">
+              Log In
+            </button>
+            <button type="button" id="tab-signup" class="py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer">
+              Sign In
+            </button>
+          </div>
+          <form id="auth-form" class="space-y-3">
+            <input
+              id="auth-name"
+              type="text"
+              placeholder="Full name"
+              class="hidden w-full px-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
+            />
+            <input
+              id="auth-email"
+              type="email"
+              required
+              placeholder="Email address"
+              class="w-full px-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
+            />
+            <input
+              id="auth-password"
+              type="password"
+              required
+              minlength="6"
+              placeholder="Password (min 6 chars)"
+              class="w-full px-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
+            />
+            <button id="auth-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-white text-black text-sm font-medium hover:bg-zinc-200 transition cursor-pointer disabled:opacity-50">
+              Log In
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   </div>
@@ -521,6 +538,23 @@
 
   <script>
     (function () {
+      // ============================================================
+      // BACKEND CONFIGURATION — Paste your free keys below
+      // 1. Contact Form: Get a free access key at https://web3forms.com
+      // 2. Member Auth: Create a free project at https://supabase.com
+      // ============================================================
+      const BACKEND_CONFIG = {
+        web3formsAccessKey: '', // e.g. 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'
+        supabaseUrl: '',        // e.g. 'https://yourproject.supabase.co'
+        supabaseAnonKey: ''     // e.g. 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+      };
+
+      const supabaseClient = (
+        window.supabase &&
+        BACKEND_CONFIG.supabaseUrl &&
+        BACKEND_CONFIG.supabaseAnonKey
+      ) ? window.supabase.createClient(BACKEND_CONFIG.supabaseUrl, BACKEND_CONFIG.supabaseAnonKey) : null;
+
       const canvas = document.getElementById('bg-canvas');
       const ctx = canvas.getContext('2d');
 
@@ -588,7 +622,6 @@
         authMode: 'login'
       };
 
-      // Toast helper
       const toastEl = document.getElementById('toast');
       let toastTimer = null;
       function showToast(msg) {
@@ -599,7 +632,22 @@
         toastTimer = setTimeout(() => {
           toastEl.classList.add('opacity-0', 'translate-y-2');
           toastEl.classList.remove('opacity-100', 'translate-y-0');
-        }, 2200);
+        }, 2500);
+      }
+
+      function setBanner(el, type, msg) {
+        if (!msg) {
+          el.classList.add('hidden');
+          return;
+        }
+        el.textContent = msg;
+        el.className = 'text-xs px-3.5 py-2.5 rounded-xl border ' + (
+          type === 'error'
+            ? 'bg-rose-500/10 border-rose-400/30 text-rose-200'
+            : type === 'warn'
+              ? 'bg-amber-500/10 border-amber-400/30 text-amber-200'
+              : 'bg-emerald-500/10 border-emerald-400/30 text-emerald-200'
+        );
       }
 
       function resize() {
@@ -614,8 +662,6 @@
 
       function initStars() {
         const areaScale = Math.min(1.6, Math.max(0.6, (state.width * state.height) / (1280 * 720)));
-
-        // Distant twinkling micro-stars (realistic deep-space field)
         const bgCount = Math.round(140 * areaScale);
         state.bgStars = [];
         for (let i = 0; i < bgCount; i++) {
@@ -630,7 +676,6 @@
           });
         }
 
-        // Foreground interactive constellation stars
         const fgCount = Math.round(78 * areaScale);
         state.stars = [];
         for (let i = 0; i < fgCount; i++) {
@@ -669,7 +714,6 @@
       }
 
       function drawStarFlare(x, y, size, rgb, alpha) {
-        // Soft radial halo
         const halo = ctx.createRadialGradient(x, y, 0, x, y, size * 5.5);
         halo.addColorStop(0, `rgba(255, 255, 255, ${Math.min(1, alpha * 1.15).toFixed(2)})`);
         halo.addColorStop(0.25, `rgba(${rgb}, ${(alpha * 0.65).toFixed(2)})`);
@@ -679,7 +723,6 @@
         ctx.arc(x, y, size * 5.5, 0, Math.PI * 2);
         ctx.fill();
 
-        // Subtle 4-point diffraction spikes
         const spikeLen = size * 4.5;
         ctx.strokeStyle = `rgba(${rgb}, ${(alpha * 0.45).toFixed(2)})`;
         ctx.lineWidth = 0.7;
@@ -705,7 +748,6 @@
 
         ctx.clearRect(0, 0, width, height);
 
-        // Deep-space nebula ambient backdrop reacting to cursor
         const nebula1 = ctx.createRadialGradient(
           smoothMouse.x, smoothMouse.y, 10,
           smoothMouse.x, smoothMouse.y, 380
@@ -716,7 +758,6 @@
         ctx.fillStyle = nebula1;
         ctx.fillRect(0, 0, width, height);
 
-        // Distant twinkling micro-stars
         for (let i = 0; i < bgStars.length; i++) {
           const s = bgStars[i];
           const sx = (s.x + normX * 18 * s.depth + width) % width;
@@ -729,7 +770,6 @@
           ctx.fill();
         }
 
-        // Foreground constellation stars
         const maxDist = 145;
         const cursorRadius = 210;
         const parallax = 48;
@@ -776,7 +816,6 @@
           }
         }
 
-        // Smooth gradient constellation filaments
         for (let i = 0; i < stars.length; i++) {
           const a = stars[i];
           for (let j = i + 1; j < stars.length; j++) {
@@ -808,7 +847,6 @@
           }
         }
 
-        // Occasional realistic shooting star
         if (!state.shootingStar && Math.random() < 0.005) {
           state.shootingStar = {
             x: Math.random() * width * 0.8,
@@ -838,7 +876,6 @@
           if (sh.life <= 0) state.shootingStar = null;
         }
 
-        // Click ripples
         for (let i = ripples.length - 1; i >= 0; i--) {
           const rp = ripples[i];
           rp.radius += 5.8;
@@ -855,7 +892,6 @@
         state.rafId = requestAnimationFrame(render);
       }
 
-      // Pointer tracking
       document.addEventListener('pointermove', (e) => {
         state.mouse.x = e.clientX;
         state.mouse.y = e.clientY;
@@ -866,7 +902,6 @@
         state.ripples.push({ x: e.clientX, y: e.clientY, radius: 6, alpha: 0.7 });
       });
 
-      // Cursor-responsive 3D tilt + spotlight on scroll-down tiles
       document.querySelectorAll('.popup-tile').forEach(tile => {
         tile.addEventListener('pointermove', (e) => {
           const rect = tile.getBoundingClientRect();
@@ -888,7 +923,6 @@
         });
       });
 
-      // Glass Menu Modal Logic
       const menuOverlay = document.getElementById('menu-overlay');
       const menuCard = document.getElementById('menu-card');
       const btnOpenMenu = document.getElementById('btn-open-menu');
@@ -971,18 +1005,76 @@
         });
       });
 
-      document.getElementById('contact-form').addEventListener('submit', (e) => {
+      // Contact Form -> Web3Forms API
+      const contactForm = document.getElementById('contact-form');
+      const contactStatus = document.getElementById('contact-status');
+      const contactSubmitBtn = document.getElementById('contact-submit-btn');
+
+      contactForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const name = document.getElementById('contact-name').value.trim();
-        e.target.reset();
-        showToast(`Thank you${name ? ', ' + name : ''}. Message received.`);
-        switchView('main');
+        const email = document.getElementById('contact-email').value.trim();
+        const message = document.getElementById('contact-message').value.trim();
+
+        if (!BACKEND_CONFIG.web3formsAccessKey) {
+          setBanner(contactStatus, 'warn', 'Add your free Web3Forms access key in BACKEND_CONFIG to email submissions.');
+          showToast('Web3Forms key not set yet');
+          return;
+        }
+
+        contactSubmitBtn.disabled = true;
+        contactSubmitBtn.textContent = 'Sending...';
+        setBanner(contactStatus, '', '');
+
+        try {
+          const res = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              access_key: BACKEND_CONFIG.web3formsAccessKey,
+              subject: `New message from ${name} — SETTIYAR SANGAM`,
+              name,
+              email,
+              message
+            })
+          });
+          const data = await res.json();
+          if (data.success) {
+            contactForm.reset();
+            setBanner(contactStatus, 'ok', 'Message sent successfully.');
+            showToast('Message delivered');
+          } else {
+            setBanner(contactStatus, 'error', data.message || 'Could not send message.');
+          }
+        } catch (err) {
+          setBanner(contactStatus, 'error', 'Network error while sending message.');
+        } finally {
+          contactSubmitBtn.disabled = false;
+          contactSubmitBtn.textContent = 'Send Message';
+        }
       });
 
+      // Member Auth -> Supabase Auth
       const tabLogin = document.getElementById('tab-login');
       const tabSignup = document.getElementById('tab-signup');
       const authName = document.getElementById('auth-name');
       const authSubmitBtn = document.getElementById('auth-submit-btn');
+      const authStatus = document.getElementById('auth-status');
+      const authSessionBox = document.getElementById('auth-session-box');
+      const authFormBox = document.getElementById('auth-form-box');
+      const authUserEmail = document.getElementById('auth-user-email');
+      const btnSignOut = document.getElementById('btn-sign-out');
+
+      function updateAuthSessionUI(user) {
+        if (user) {
+          authUserEmail.textContent = user.email || 'Member';
+          authSessionBox.classList.remove('hidden');
+          authFormBox.classList.add('hidden');
+        } else {
+          authSessionBox.classList.add('hidden');
+          authFormBox.classList.remove('hidden');
+        }
+      }
 
       function setAuthMode(mode) {
         state.authMode = mode;
@@ -1001,20 +1093,79 @@
       tabLogin.addEventListener('click', () => setAuthMode('login'));
       tabSignup.addEventListener('click', () => setAuthMode('signup'));
 
-      document.getElementById('auth-form').addEventListener('submit', (e) => {
+      document.getElementById('auth-form').addEventListener('submit', async (e) => {
         e.preventDefault();
+        const fullName = authName.value.trim();
         const email = document.getElementById('auth-email').value.trim();
-        e.target.reset();
-        showToast(state.authMode === 'login' ? `Logged in as ${email}` : `Account created for ${email}`);
-        closeMenu();
+        const password = document.getElementById('auth-password').value;
+
+        if (!supabaseClient) {
+          setBanner(authStatus, 'warn', 'Add your Supabase URL & Anon Key in BACKEND_CONFIG to save member accounts.');
+          showToast('Supabase keys not set yet');
+          return;
+        }
+
+        authSubmitBtn.disabled = true;
+        authSubmitBtn.textContent = 'Please wait...';
+        setBanner(authStatus, '', '');
+
+        try {
+          if (state.authMode === 'signup') {
+            const { data, error } = await supabaseClient.auth.signUp({
+              email,
+              password,
+              options: { data: { full_name: fullName } }
+            });
+            if (error) throw error;
+            e.target.reset();
+            if (data.user && data.session) {
+              updateAuthSessionUI(data.user);
+              showToast('Account created and signed in');
+            } else {
+              setBanner(authStatus, 'ok', 'Check your email to confirm your account.');
+            }
+          } else {
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            e.target.reset();
+            updateAuthSessionUI(data.user);
+            showToast(`Welcome back, ${data.user.email}`);
+          }
+        } catch (err) {
+          setBanner(authStatus, 'error', err.message || 'Authentication failed.');
+        } finally {
+          authSubmitBtn.disabled = false;
+          authSubmitBtn.textContent = state.authMode === 'signup' ? 'Sign In' : 'Log In';
+        }
+      });
+
+      btnSignOut.addEventListener('click', async () => {
+        if (!supabaseClient) return;
+        try {
+          await supabaseClient.auth.signOut();
+          updateAuthSessionUI(null);
+          setBanner(authStatus, 'ok', 'Signed out.');
+          showToast('Signed out');
+        } catch (err) {
+          setBanner(authStatus, 'error', err.message || 'Could not sign out.');
+        }
       });
 
       window.addEventListener('resize', resize);
-      window.onload = () => {
+      window.onload = async () => {
         applyTheme('royal-gold-rose');
         resize();
         if (state.rafId) cancelAnimationFrame(state.rafId);
         render();
+
+        if (supabaseClient) {
+          try {
+            const { data } = await supabaseClient.auth.getSession();
+            if (data && data.session) updateAuthSessionUI(data.session.user);
+          } catch (_) {
+            // Ignore session check errors
+          }
+        }
       };
     })();
   </script>
